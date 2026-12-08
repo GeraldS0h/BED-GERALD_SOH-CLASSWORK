@@ -49,8 +49,23 @@ async function createBook(req, res) {
     }
 }
 
+async function updateBook(req, res) {
+    try {
+        const { title, yearPublish } = req.body;
+        const isbn = req.params.isbn;
+
+        await bookModel.updateBook(isbn, title, yearPublish);
+
+        res.status(200).json({ isbn, title, yearPublish });
+
+    } catch (err) {
+        res.status(500).json({ error: 'Database error' });
+    }
+}
+
 module.exports = {
     getAllBooks,
     getBookByIsbn,
-    createBook
+    createBook,
+    updateBook
 };

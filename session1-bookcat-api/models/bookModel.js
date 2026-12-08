@@ -97,8 +97,33 @@ async function createBook(isbn, title, yearPublish, publisherId, bookCat, author
         if (connection) await connection.close();
     }
 }
+
+async function updateBook(isbn, title, yearPublish) {
+    let connection;
+
+    try {
+        connection = await sql.connect(dbConfig);
+
+        await connection.request()
+            .input('isbn', sql.Char(10), isbn)
+            .input('title', sql.VarChar(200), title)
+            .input('yearPublish', sql.Char(4), yearPublish)
+            .query('UPDATE Book SET Title=@title, YearPublish=@yearPublish WHERE ISBN=@isbn');
+
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    }
+}
+
 module.exports = {
     getAllBooks,
     getBookByIsbn,
-    createBook
+    createBook,
+    updateBook
 };
