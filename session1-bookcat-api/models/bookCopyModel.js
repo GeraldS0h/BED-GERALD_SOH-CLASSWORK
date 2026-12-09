@@ -113,11 +113,35 @@ async function deleteCopy(isbn, copyNo) {
     }
 }
 
+async function addCopy(isbn, copyNo, rentalRate) {
+    let connection;
+
+    try {
+        connection = await sql.connect(dbConfig);
+        const request = connection.request();
+
+        request.input('isbn', sql.Char(10), isbn);
+        request.input('copyNo', sql.TinyInt, copyNo);
+        request.input('rentalRate', sql.SmallMoney, rentalRate);
+
+        const result = await request.query(
+            'INSERT INTO BookCopy (ISBN, CopyNo, RentalRate, DateIn, Status) ' +
+            "OUTPUT INSERTED.* VALUES (@isbn, @copyNo, @rentalRate, CAST(GETDATE() AS DATE), 'D')"
+        );
+
+        return result.recordset[0];
+
+    } finally {
+        if (connection) await connection.close();
+    }
+}
+
 module.exports = {
     getCopy,
     updateRate,
     deleteCopy,
     checkAvailable,
     markRented,
-    markReturned
+    markReturned,
+    addCopy
 };

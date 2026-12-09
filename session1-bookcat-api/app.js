@@ -56,6 +56,8 @@ app.post('/books', bookController.createBook);
 
 app.put('/books/:isbn', bookController.updateBook);
 
+app.post('/books/:isbn/copies', bookCopyController.createCopy);
+
 // GET one copy of a book
 app.get('/books/:isbn/copies/:copyNo', bookCopyController.getCopy);
 
